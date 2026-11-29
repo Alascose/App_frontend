@@ -809,7 +809,7 @@ export default function Finance() {
                       </td>
                       <td className="p-3">
                         <p
-                          className={`p-1 border rounded-lg bg-gray-100 shadow-md text-center font-bold ${creance.statusCreance === "Soldé" ? "text-green-500" : creance.statusCreance === "En cour" ? "text-red-500" : "text-violet-500"}`}
+                          className={`p-1 border rounded-lg shadow-md text-center font-medium ${creance.statusCreance === "Soldé" ? "text-green-500" : creance.statusCreance === "En cour" ? "text-red-500" : "text-violet-500"}`}
                         >
                           {creance.statusCreance}
                         </p>
@@ -996,7 +996,7 @@ export default function Finance() {
                         </td>
                         <td className="p-3">
                           <p
-                            className={`p-1 border rounded-lg bg-gray-100 shadow-md text-center font-bold ${creance.statusCreance === "Soldé" ? "text-green-500" : creance.statusCreance === "En cour" ? "text-red-500" : "text-violet-500"}`}
+                            className={`p-1 border rounded-lg shadow-md text-center font-medium ${creance.statusCreance === "Soldé" ? "text-green-500" : creance.statusCreance === "En cour" ? "text-red-500" : "text-violet-500"}`}
                           >
                             {creance.statusCreance}
                           </p>

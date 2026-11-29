@@ -104,32 +104,42 @@ export default function Vente() {
     setIsOpenModalVente(true);
   };
   // Modifier le vente
-  const handleUpdateVente = (e) => {
+  const handleUpdateVente = async (e) => {
     e.preventDefault();
-    fetch(`http://localhost:4000/ventes/${venteId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        clientId,
-        produitId,
-        quantite,
-        prixProduit,
-        montantTotal,
-      }),
-    })
-      .then((res) => res.json())
-      .then((updateVente) => {
-        setVentes((prevVente) =>
-          prevVente.map((vente) =>
-            vente.id === venteId ? updateVente : vente,
-          ),
-        );
-        afficherMessage("Vente modifier avec succès!", "succes");
-        StateReset();
-      })
-      .catch((err) => console.error("Erreur PUT vente", err));
+    if (!clientId || !produitId || !quantite || !montantTotal) {
+      return afficherMessage("Tous les champs doivent être remplir!");
+    }
+    try {
+      const reponse = await fetch(`http://localhost:4000/ventes/${venteId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          clientId,
+          produitId,
+          quantite,
+          prixProduit,
+          montantTotal,
+        }),
+      });
+      const data = await reponse.json();
+      if (!reponse.ok) {
+        throw new Error(data.message);
+      }
+      // on actualise la liste
+      setClientId("");
+      setProduitId("");
+      setPrixProduit("");
+      setQuantite("");
+      afficherMessage(
+        "Vente modifiée avec succès et stock mis à jour",
+        "succes",
+      );
+    } catch (error) {
+      console.error("Erreur", error);
+      afficherMessage(error.message, "echec");
+    }
   };
   //Supprimer une vente
   const deleteVente = (id) => {
@@ -193,7 +203,7 @@ export default function Vente() {
       .catch((error) => console.error("Erreur GET produit", error));
   }, []);
   // Formulaire d'enregistrement du client
-  const handleClienSubmit = (e) => {
+  const handleClientSubmit = (e) => {
     e.preventDefault();
     if (!clientName || !clientTel) {
       return afficherMessage(
@@ -348,7 +358,7 @@ export default function Vente() {
                   <div className="text-center font-bold text-lg p-2">
                     <h1>Nouveau Client</h1>
                   </div>
-                  <form onSubmit={handleClienSubmit} className="space-y-2 p-2">
+                  <form onSubmit={handleClientSubmit} className="space-y-2 p-2">
                     <input
                       className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring ring-blue-500"
                       type="text"

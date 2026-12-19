@@ -21,6 +21,7 @@ export default function Vente() {
   const [isOpenModalVente, setIsOpenModalVente] = useState(false);
   const [message, setMessage] = useState({ text: "", type: "" });
   const produitSelect = produits.find((produit) => produit.id === produitId);
+
   //Animation du message
   const afficherMessage = (text, type = "info") => {
     setMessage({ text, type });
@@ -46,15 +47,22 @@ export default function Vente() {
       })
       .catch((err) => console.error("Erreur GET client", err));
   }, []);
-
+  // Charger lez ventes
+  const fetchVente = async () => {
+    try {
+      const res = await fetch("http://localhost:4000/ventes");
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error("Erreur fetchVente");
+      }
+      setVentes(data);
+      console.log("Données de vente charger avec succès", data);
+    } catch (err) {
+      console.error("Erreur de chargement de la vente", err);
+    }
+  };
   useEffect(() => {
-    fetch("http://localhost:4000/ventes")
-      .then((res) => res.json())
-      .then((data) => {
-        setVentes(data);
-        console.log("Donnée de vente chargée avec succès!", data);
-      })
-      .catch((err) => console.error("Erreur GET ventes", err));
+    fetchVente();
   }, []);
   const handleVente = (e) => {
     e.preventDefault();
@@ -127,7 +135,6 @@ export default function Vente() {
       if (!reponse.ok) {
         throw new Error(data.message);
       }
-      // on actualise la liste
       setClientId("");
       setProduitId("");
       setPrixProduit("");
@@ -136,6 +143,7 @@ export default function Vente() {
         "Vente modifiée avec succès et stock mis à jour",
         "succes",
       );
+      await fetchVente();
     } catch (error) {
       console.error("Erreur", error);
       afficherMessage(error.message, "echec");
@@ -552,7 +560,7 @@ export default function Vente() {
                         {vente.quantite}
                       </td>
                       <td className="text-start border-t p-3">
-                        {vente.montantTotal} CFA
+                        {vente.montantTotal.toLocaleString("fr-FR")} CFA
                       </td>
                       <td className="text-start border-t p-3">
                         {new Date(vente.createdAt).toLocaleString()}
@@ -609,7 +617,7 @@ export default function Vente() {
                   <span className="font-bold text-blue-900">
                     Montant Total :
                   </span>{" "}
-                  {vente.montantTotal} CFA
+                  {vente.montantTotal.toLocaleString("fr-FR")} CFA
                 </p>
                 <p>
                   <span className="font-bold text-blue-900">Date :</span>{" "}

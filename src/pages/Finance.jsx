@@ -89,14 +89,21 @@ export default function Finance() {
     setMontant(prixUnitaire * quantite);
   }, [prixUnitaire, quantite]);
   //Charger les creance
+  const fetchCreance = async () => {
+    try {
+      const res = await fetch("http://localhost:4000/creances");
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error("Erreur fetchCreance");
+      }
+      setCreance(data);
+      console.log("Donne de creance chargée avec succès");
+    } catch (error) {
+      console.error("Erreur de chargement de donnée creance", error);
+    }
+  };
   useEffect(() => {
-    fetch("http://localhost:4000/creances")
-      .then((res) => res.json())
-      .then((data) => {
-        setCreance(data);
-        console.log("Donnée de creance chargée avec succès!");
-      })
-      .catch((err) => console.error("Erreur de recuperation de creance", err));
+    fetchCreance();
   }, []);
 
   // Charger les fournisseurs
@@ -178,16 +185,54 @@ export default function Finance() {
   };
   // Modidier une creance
   const editeCreance = (id) => {
-    const creanceSelectionner = creances.find((creance) => creance.id === id);
-    if (!creanceSelectionner) return;
-    setCreanceId(creanceSelectionner.id);
-    setClientId(creanceSelectionner.clientId);
-    setProduitId(creanceSelectionner.produitId);
-    setPrixProduit(creanceSelectionner.prixProduit);
-    setQuantite(creanceSelectionner.quantite);
-    setProfession(creanceSelectionner.profession);
-    setDateSolde(creanceSelectionner.dateSolde);
+    const creanceSelect = creances.find((creance) => creance.id === id);
+    if (!creanceSelect) return;
+    setCreanceId(creanceSelect.id);
+    setClientId(creanceSelect.clientId);
+    setProfession(creanceSelect.profession);
+    setProduitId(creanceSelect.produitId);
+    setQuantite(creanceSelect.quantite);
+    setPrixProduit(creanceSelect.prixProduit);
+    setDateSolde(new Date(creanceSelect.dateSolde));
     setIsOpenModal(true);
+  };
+  const handleCreanceEdite = async (e) => {
+    e.preventDefault();
+    try {
+      const reponse = await fetch(
+        `http://localhost:4000/creances/${creanceId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            clientId,
+            produitId,
+            profession,
+            quantite,
+            prixProduit,
+            montantTotal,
+            dateSolde,
+          }),
+        },
+      );
+      const data = await reponse.json();
+      if (!reponse.ok) {
+        throw new Error(data.message);
+      }
+      afficherMessage("Creance modifiée avec succès", "succes");
+      setClientId("");
+      setProduitId("");
+      setProfession("");
+      setQuantite("");
+      setPrixProduit("");
+      setDateSolde("");
+      await fetchCreance();
+    } catch (error) {
+      console.log("Erreur", error);
+      afficherMessage(error.message, "echec");
+    }
   };
   // Supprimer les creances
   const deleteCreance = (id) => {
@@ -211,46 +256,23 @@ export default function Finance() {
       .catch((err) => console.error("Erreur DELETE creance", err));
     afficherMessage("Echec de suppression de creance", "echec");
   };
-  const handleEditeCreance = (e) => {
-    e.preventDefault();
-    fetch(`http://localhost:4000/creances/${creanceId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        clientId,
-        produitId,
-        prixProduit,
-        quantite,
-        profession,
-        montantTotal,
-        dateSolde,
-      }),
-    })
-      .then((res) => res.json())
-      .then((updateCreance) => {
-        setCreance((prevCreance) =>
-          prevCreance.map((creance) =>
-            creance.id === Number(creanceId) ? updateCreance : creance,
-          ),
-        );
-        afficherMessage("Creance modifier avec succès!", "succes");
-        resetCreanceForm();
-      })
-      .catch((err) => console.error("Erreur editeCreance", err));
+  //Function fetcheDette
+  const fetchDette = async () => {
+    try {
+      const res = await fetch("http://localhost:4000/dettes");
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error("Erreur fetch dette");
+      }
+      console.log("Donnée de dette charger avec succès");
+      setDette(data);
+    } catch (error) {
+      console.error("Erreur fetch dette", error);
+    }
   };
   //Charger les dettes
   useEffect(() => {
-    fetch("http://localhost:4000/dettes")
-      .then((res) => res.json())
-      .then((data) => {
-        setDette(data);
-        console.log("Données de dette chargés avec succès!");
-      })
-      .catch((err) =>
-        console.error("Donnée de dette chargées avec succàs!", err),
-      );
+    fetchDette();
   }, []);
 
   //Charger les dettes remboursée
@@ -277,46 +299,52 @@ export default function Finance() {
   }, []);
   // Modifier une dette
   const editeDette = (id) => {
-    const detteSelectionner = dettes.find((dette) => dette.id === id);
-    if (!detteSelectionner) return;
-    setDetteId(detteSelectionner.id);
-    setFournisseurId(detteSelectionner.fournisseurId);
-    setProduitId(detteSelectionner.produitId);
-    setQuantite(detteSelectionner.quantite);
-    setPrixUnitaire(detteSelectionner.prixUnitaire);
-    setDateRembourse(detteSelectionner.dateRembourse);
+    const detteSelect = dettes.find((dette) => dette.id === id);
+    if (!detteSelect) return;
+    setDetteId(detteSelect.id);
+    setFournisseurId(detteSelect.fournisseurId);
+    setProduitId(detteSelect.produitId);
+    setPrixUnitaire(detteSelect.prixUnitaire);
+    setQuantite(detteSelect.quantite);
+    setDateRembourse(new Date(detteSelect.dateRembourse));
     setIsOpenModal(true);
   };
-  const handleEditeDette = (e) => {
+  const handleEditeDette = async (e) => {
     e.preventDefault();
-    fetch(`http://localhost:4000/dettes/${detteId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        fournisseurId,
-        produitId,
-        quantite,
-        prixUnitaire,
-        montant,
-        dateRembourse,
-      }),
-    })
-      .then((res) => res.json())
-      .then((updateDette) => {
-        setDette((prevDette) =>
-          prevDette.map((dette) =>
-            dette.id === Number(detteId) ? updateDette : dette,
-          ),
-        );
-        afficherMessage("Dette modifiée avec succès", "succes");
-        setFournisseurId(null);
-        setProduitId(null);
-        setQuantite(null);
-        setPrixUnitaire("");
-        setDateRembourse("");
+    try {
+      const reponse = await fetch(`http://localhost:4000/dettes/${detteId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fournisseurId,
+          produitId,
+          prixUnitaire,
+          quantite,
+          montant,
+          dateRembourse,
+        }),
       });
+      const data = await reponse.json();
+      if (!reponse.ok) {
+        throw new Error(data.message);
+      }
+      setFournisseurId("");
+      setProduitId("");
+      setPrixUnitaire("");
+      setQuantite("");
+      setMontant("");
+      setDateRembourse("");
+      afficherMessage(
+        "Dette modifier avec suucès et produit mis à jour",
+        "succes",
+      );
+      await fetchDette();
+    } catch (error) {
+      console.error("Erreur", error);
+      afficherMessage(error.message, "echec");
+    }
   };
 
   // Supprimer une dette
@@ -637,7 +665,7 @@ export default function Finance() {
                     X
                   </button>
                   <form
-                    onSubmit={creanceId ? handleEditeCreance : handleCreance}
+                    onSubmit={creanceId ? handleCreanceEdite : handleCreance}
                     className="flex flex-col p-2 text-xs space-y-1"
                   >
                     <h1 className="font-bold text-lg p-2 text-blue-900">
@@ -1154,6 +1182,14 @@ export default function Finance() {
             <div className="text-center">
               <h1>Liste de Dette rembourssée</h1>
             </div>
+            <div className="p-3 text-xs">
+              <button
+                className="rounded-lg bg-green-500 p-2 text-white"
+                onClick={() => setDetteRembours(true)}
+              >
+                Rembourser une dette
+              </button>
+            </div>
             <div className="p-3">
               <table className="min-w-full overflow-x-auto">
                 <thead className="text-blue-600 text-left">
@@ -1192,14 +1228,7 @@ export default function Finance() {
                 </tbody>
               </table>
             </div>
-            <div className="p-2 text-xs">
-              <button
-                className="rounded-lg bg-green-500 p-2 text-white"
-                onClick={() => setDetteRembours(true)}
-              >
-                Rembourser une dette
-              </button>
-            </div>
+
             <div
               className={`bg-black/50 flex justify-center items-center transition-all duration-500 fixed inset-0 p-5 ${detteRembours ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             >

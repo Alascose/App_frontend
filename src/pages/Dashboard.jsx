@@ -9,12 +9,36 @@ export default function Dashboard() {
   const [produits, setProduits] = useState([]);
   const [ventes, setVentes] = useState([]);
   const [clients, setClient] = useState([]);
+  const [creances, setCreance] = useState([]);
   const [fournisseurs, setFournisseur] = useState([]);
+  const [sstatistiques, setStatistique] = useState([]);
   const alerteProduits = produits.filter(
     (produit) => produit.quantiteStock < 5,
   );
   const [messageLu, setMessageLu] = useState(false);
   const afficherNotification = alerteProduits.length;
+  const [stats, setStat] = useState({
+    chiffreAffaire: 0,
+    stockActuel: 0,
+    totaleCreance: 0,
+    creanceEnCour: 0,
+  });
+  useEffect(() => {
+    const getStatistique = async () => {
+      try {
+        const res = await fetch("http://localhost:4000/statistiques");
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message);
+        }
+        setStat(data);
+        console.log("Donnée de statistique charger avec succès");
+      } catch (error) {
+        console.error("Erreur getStatistique", error);
+      }
+    };
+    getStatistique();
+  }, []);
   const links = [
     {
       label: "Accueil",
@@ -45,6 +69,7 @@ export default function Dashboard() {
       path: "/Parametre",
     },
   ];
+
   //Charger les clients
   useEffect(() => {
     fetch("http://localhost:4000/clients")
@@ -82,7 +107,17 @@ export default function Dashboard() {
         setFournisseur(data);
         console.log("Donnees de fournisseurs chargées avec succès", data);
       })
-      .catch((err) => console.error("Erreur GET Fournisseurs"));
+      .catch((err) => console.error("Erreur GET Fournisseurs", err));
+  }, []);
+  //Charger les creances
+  useEffect(() => {
+    fetch("http://localhost:4000/creances")
+      .then((res) => res.json())
+      .then((data) => {
+        setCreance(data);
+        console.log("Données de creances chargés avec succès");
+      })
+      .catch((err) => console.error("Erreur fetch creances", err));
   }, []);
   const nombreProduit = produits.length;
   const nombreVente = ventes.length;
@@ -138,7 +173,7 @@ export default function Dashboard() {
               className={`fixed bg-gray-200 h-screen overflow-hidden space-y-2 top-0 w-64 right-0 transform transition-transform duration-500 pt-12 ${openNotif ? "translate-x-0" : "-translate-x-full"}`}
             >
               {alerteProduits.map((produit) => (
-                <div      
+                <div
                   className="text-xs text-center"
                   key={produit.id}
                   value={produit.id}
@@ -191,17 +226,27 @@ export default function Dashboard() {
           color="bg-white/50"
         />
       </div>
-      <div className="flex-col justify-center">
+      <div className="p-3">
         <h1 className="font-bold text-lg py-5 text-center">
           Statistiques Complètes
         </h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 p-5">
-          <div className="p-4 rounded-full shadow-lg">
-            <p className="p-3">Produit</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-md shadow-lg">
+            <p className="text-xl font-medium">Chiffre d'affaire</p>
+            <p>{stats.chiffreAffaire.toLocaleString("fr-FR")} CFA</p>
           </div>
-          <div className="p-3 rounded-full shadow-lg">Ventes</div>
-          <div className="p-3 rounded-full shadow-lg">Ventes</div>
-          <div className="p-3 rounded-full shadow-lg">Ventes</div>
+          <div className="p-4 rounded-md shadow-lg">
+            <p className="text-xl font-medium">Creance totale</p>
+            <p>{stats.totaleCreance.toLocaleString("fr-FR")} CFA</p>
+          </div>
+          <div className="p-4 rounded-md shadow-lg">
+            <p className="text-xl font-medium">Creance en cour</p>
+            <p>{stats.creanceEnCour.toLocaleString("fr-FR")} CFA</p>
+          </div>
+          <div className="p-4 rounded-md shadow-lg">
+            <p className="text-xl font-medium">Valeur du stock actuel</p>
+            <p>{stats.stockActuel.toLocaleString("fr-FR")} CFA</p>
+          </div>
         </div>
       </div>
     </div>

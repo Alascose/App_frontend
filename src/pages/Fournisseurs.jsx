@@ -4,7 +4,6 @@ export default function Fournisseur() {
   const [open, setOpen] = useState(false);
   const [dettes, setDette] = useState([]);
   const [fournisseurs, setFournisseur] = useState([]);
-  const [nomFournisseur, setNomFournisseur] = useState("");
   const links = [
     {
       label: "Accueil",
